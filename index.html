@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: linear-gradient(135deg, #003087, #0050c8);
+      overflow: hidden;
+      height: 50px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-label {
+      display: inline-block;
+      background: #FFD700;
+      color: #003087;
+      font-weight: bold;
+      padding: 2px 12px;
+      border-radius: 4px;
+      margin-left: 16px;
+      font-size: 13px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ticker-outer {
+      overflow: hidden;
+      flex: 1;
+      height: 50px;
+      display: flex;
+      align-items: center;
+    }
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scroll 40s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+    .ticker-item {
+      display: inline-block;
+      color: white;
+      font-size: 14px;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0 50px;
+    }
+    .value-badge {
+      background: rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+    .names { font-weight: bold; }
+    @keyframes scroll {
+      0%   { transform: translateX(100vw); }
+      100% { transform: translateX(-100%); }
+    }
+  </style>
+</head>
+<body>
+  <span class="ticker-label">🌟 SHOUT-OUTS</span>
+  <div class="ticker-outer">
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-item">Loading shout-outs...</span>
+    </div>
+  </div>
+
+  <script>
+    var siteUrl  = "https://anthonypacificdebt.sharepoint.com/sites/HRHUB";
+    var listName = "Shout-Outs";
+
+    var valueEmojis = {
+      "Client-Centric":         "🤝",
+      "Collaboration":          "💪",
+      "Respect":                "🙏",
+      "Integrity":              "⭐",
+      "Growth and Improvement": "🚀"
+    };
+
+    fetch(
+      siteUrl + "/_api/web/lists/getbytitle('" + listName + "')/items" +
+      "?$filter=ApprovalStatus eq 'Approved'" +
+      "&$orderby=ApprovedDate desc&$top=20" +
+      "&$select=RecipientName,SubmittedBy,Message,CompanyValue",
+      {
+        headers: { "Accept": "application/json;odata=nometadata" },
+        credentials: "include"
+      }
+    )
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var items = data.value;
+      if (!items || items.length === 0) {
+        document.getElementById("tickerTrack").innerHTML =
+          '<span class="ticker-item">Be the first to submit a shout-out on the Culture page! 🌟</span>';
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var item  = items[i];
+        var emoji = valueEmojis[item.CompanyValue] || "🌟";
+        html += '<span class="ticker-item">' +
+          '<span class="value-badge">' + emoji + " " + item.CompanyValue + "</span>" +
+          '<span class="names">' + item.SubmittedBy + "</span> shouts out " +
+          '<span class="names">' + item.RecipientName + "</span>: " +
+          '"' + item.Message + '"' +
+          "</span>";
+      }
+      document.getElementById("tickerTrack").innerHTML = html;
+    })
+    .catch(function() {
+      document.getElementById("tickerTrack").innerHTML =
+        '<span class="ticker-item">🌟 Shout-outs loading...</span>';
+    });
+  </script>
+</body>
+</html>
