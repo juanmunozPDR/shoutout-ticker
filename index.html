@@ -69,7 +69,7 @@
 
   <script>
     var siteUrl  = "https://anthonypacificdebt.sharepoint.com/sites/HRHUB";
-    var listName = "Shout-Outs";
+    var listName = "ShoutOuts";
 
     var valueEmojis = {
       "Client-Centric":         "🤝",
@@ -82,7 +82,8 @@
     fetch(
       siteUrl + "/_api/web/lists/getbytitle('" + listName + "')/items" +
       "?$filter=ApprovalStatus eq 'Approved'" +
-      "&$orderby=ApprovedDate desc&$top=20" +
+      "&$orderby=ApprovedDate desc" +
+      "&$top=20" +
       "&$select=RecipientName,SubmittedBy,Message,CompanyValue",
       {
         headers: { "Accept": "application/json;odata=nometadata" },
@@ -110,9 +111,10 @@
       }
       document.getElementById("tickerTrack").innerHTML = html;
     })
-    .catch(function() {
+    .catch(function(err) {
       document.getElementById("tickerTrack").innerHTML =
         '<span class="ticker-item">🌟 Shout-outs loading...</span>';
+      console.error("Fetch error:", err);
     });
   </script>
 </body>
